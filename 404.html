@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>站点搬迁通知 - 自动跳转中</title>
+        <style>
+        :root { --primary: #0070f3; --bg: #ffffff; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            display: flex; align-items: center; justify-content: center;
+            height: 100vh; overflow: hidden; color: #333;
+        }
+        /* 背景修饰 */
+        .glass {
+            position: relative; padding: 40px; border-radius: 24px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0,0,0,0.05);
+            text-align: center; max-width: 90%; width: 450px; z-index: 1;
+        }
+        .bg-blob {
+            position: absolute; width: 300px; height: 300px;
+            background: linear-gradient(135deg, #0070f3 0%, #00dfd8 100%);
+            filter: blur(80px); opacity: 0.15; border-radius: 50%; z-index: 0;
+            animation: move 10s infinite alternate;
+        }
+        @keyframes move { from { transform: translate(-50px, -50px); } to { transform: translate(50px, 50px); } }
+
+        h1 { font-size: 28px; margin-bottom: 16px; letter-spacing: -0.5px; }
+        p { color: #666; line-height: 1.6; margin-bottom: 8px; }
+        .url-display {
+            background: #f0f0f0; padding: 8px 12px; border-radius: 8px;
+            font-family: monospace; font-size: 14px; color: #444; margin: 15px 0;
+            word-break: break-all;
+        }
+        .timer-bar {
+            width: 100%; height: 4px; background: #eee; border-radius: 2px;
+            margin: 25px 0; overflow: hidden;
+        }
+        .progress {
+            width: 0%; height: 100%; background: var(--primary);
+            transition: width 1s linear;
+        }
+        .btn {
+            display: inline-block; width: 100%; padding: 14px;
+            background: var(--primary); color: white;
+            text-decoration: none; border-radius: 10px; font-weight: 600;
+            transition: transform 0.2s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        </style>
+    </head>
+    <body>
+        <div class="bg-blob"></div>
+        <div class="glass">
+            <h1>网站已搬迁</h1>
+            <p>我们已经移动到了新域名</p>
+            <div class="url-display" id="targetUrl">正在计算目标地址...</div>
+            <div class="timer-bar">
+                <div class="progress" id="progressBar"></div>
+            </div>
+            <p style="font-size: 14px;">
+                将在 <span id="secs">5</span> 秒后为您自动跳转
+            </p>
+            <a href="#" id="manualLink" class="btn">立即前往</a>
+        </div>
+        <script>
+        // 配置新域名
+        const NEW_DOMAIN = 'https://knxhub.top'; 
+        
+        // 智能获取当前路径并拼接
+        const currentPath = window.location.pathname + window.location.search;
+        const finalUrl = NEW_DOMAIN;
+
+        // UI 渲染
+        document.getElementById('targetUrl').textContent = finalUrl;
+        document.getElementById('manualLink').href = finalUrl;
+
+        let count = 5;
+        const bar = document.getElementById('progressBar');
+        const secs = document.getElementById('secs');
+
+        const interval = setInterval(() => {
+            count--;
+            secs.textContent = count;
+            bar.style.width = ((5 - count) / 5 * 100) + '%';
+            
+            if (count <= 0) {
+                clearInterval(interval);
+                window.location.replace(finalUrl); // 使用 replace 防止用户点回退键死循环
+            }
+        }, 1000);
+        </script>
+    </body>
+</html>
